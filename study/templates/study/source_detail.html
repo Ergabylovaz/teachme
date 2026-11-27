@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ source.title }} · Teach Me</title>
+</head>
+<body>
+    <main>
+        <h1>{{ source.title }}</h1>
+
+        <section>
+            <h2>Карточки</h2>
+
+            {% for card in cards %}
+                <article>
+                    <h3>{{ card.question }}</h3>
+
+                    <details>
+                        <summary>Показать ответ</summary>
+                        <p>{{ card.answer }}</p>
+                        <p><strong>Цитата из конспекта:</strong> {{ card.source_quote }}</p>
+                    </details>
+                </article>
+            {% empty %}
+                <p>Для этого конспекта карточек нет.</p>
+            {% endfor %}
+        </section>
+
+        <p>
+            <a href="{% url 'home' %}">На главную</a>
+        </p>
+    </main>
+</body>
+</html>

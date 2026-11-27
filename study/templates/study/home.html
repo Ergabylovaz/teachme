@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teach Me</title>
+</head>
+<body>
+    <main>
+        <h1>Teach Me</h1>
+        <p>DEMO · готовый пример</p>
+        <p>Режим: {{ mode|default:"demo" }}</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div>
+                {{ form.title.label_tag }}
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div>
+                {{ form.text.label_tag }}
+                {{ form.text }}
+                {{ form.text.errors }}
+            </div>
+
+            <button type="submit">Создать карточки</button>
+        </form>
+
+        <section>
+            <h2>Сохранённые конспекты</h2>
+
+            {% if sources %}
+                <ul>
+                    {% for source in sources %}
+                        <li>
+                            <a href="{% url 'source_detail' pk=source.pk %}">
+                                {{ source.title }}
+                            </a>
+                            — {{ source.created_at }} · {{ source.generation_mode }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Пока нет сохранённых конспектов.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
