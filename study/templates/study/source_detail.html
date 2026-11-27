@@ -4,32 +4,480 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ source.title }} · Teach Me</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #30252d;
+            --muted: #786875;
+            --accent: #b83269;
+            --accent-dark: #922451;
+            --danger: #a52f43;
+            --canvas: #fff6f9;
+            --line: #efdce5;
+            --white: #ffffff;
+            --pending-bg: #fff0dc;
+            --pending-ink: #88521a;
+            --verified-bg: #e8f6ef;
+            --verified-ink: #236b4c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                "Segoe UI", sans-serif;
+            line-height: 1.6;
+        }
+
+        .site-header {
+            background: #702442;
+            color: var(--white);
+        }
+
+        .header-inner {
+            width: min(100% - 40px, 1000px);
+            min-height: 72px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            color: var(--white);
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand small {
+            margin-left: 8px;
+            color: #f4cbd9;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .header-label {
+            color: #f8dce6;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        main {
+            width: min(100% - 40px, 1000px);
+            margin: 34px auto 50px;
+        }
+
+        .back-link,
+        .edit-link,
+        .delete-link {
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .back-link,
+        .edit-link {
+            color: var(--accent-dark);
+        }
+
+        .delete-link {
+            color: var(--danger);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .back-link:hover,
+        .edit-link:hover,
+        .delete-link:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            line-height: 1.2;
+            letter-spacing: -0.04em;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-line {
+            margin: 18px 0 0;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .helper-text {
+            margin: 16px 0 24px;
+            color: var(--muted);
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-bottom: 18px;
+        }
+
+        .filter-link {
+            padding: 7px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--white);
+            color: var(--accent-dark);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .filter-link:hover {
+            border-color: #d78eaa;
+            text-decoration: none;
+        }
+
+        .filter-link.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        .card-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .card,
+        .source-panel {
+            padding: 22px 24px;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            background: var(--white);
+            box-shadow: 0 5px 16px rgb(94 38 64 / 4%);
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 750;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .card h2 {
+            margin: 0 0 16px;
+            font-size: 1.2rem;
+            line-height: 1.4;
+            letter-spacing: -0.02em;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .status-pending {
+            background: var(--pending-bg);
+            color: var(--pending-ink);
+        }
+
+        .status-verified {
+            background: var(--verified-bg);
+            color: var(--verified-ink);
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+            margin: 0 0 14px;
+        }
+
+        .review-form {
+            margin: 0;
+        }
+
+        .review-button {
+            padding: 7px 12px;
+            border: 1px solid #e7b9cb;
+            border-radius: 9px;
+            background: #fff5f8;
+            color: var(--accent-dark);
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .review-button:hover {
+            background: #fce8f0;
+        }
+
+        .review-button:focus-visible,
+        summary:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #e99abb;
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        details {
+            border-top: 1px solid #f2e7ec;
+            padding-top: 13px;
+        }
+
+        summary {
+            width: fit-content;
+            color: var(--accent-dark);
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        summary:hover {
+            color: var(--accent);
+        }
+
+        .answer {
+            margin: 14px 0 10px;
+        }
+
+        .quote {
+            margin: 14px 0 0;
+            padding: 12px 15px;
+            border-left: 3px solid #d66b96;
+            border-radius: 0 10px 10px 0;
+            background: #fff6f9;
+            color: #594650;
+        }
+
+        .source-panel {
+            margin-top: 16px;
+        }
+
+        .source-text {
+            margin-top: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-state {
+            padding: 20px 22px;
+            border: 1px dashed #dfbdcb;
+            border-radius: 16px;
+            background: var(--white);
+            color: var(--muted);
+        }
+
+        .show-all {
+            display: inline-block;
+            margin-top: 8px;
+            color: var(--accent-dark);
+            font-weight: 700;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            .header-inner,
+            main {
+                width: min(100% - 28px, 1000px);
+            }
+
+            .header-inner {
+                min-height: 64px;
+            }
+
+            .brand small,
+            .header-label {
+                display: none;
+            }
+
+            main {
+                margin-top: 24px;
+            }
+
+            .card,
+            .source-panel {
+                padding: 18px;
+            }
+        }
+    </style>
 </head>
 <body>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                Teach Me
+                <small>/ из конспекта в знания</small>
+            </div>
+            <span class="header-label">Карточки по конспекту</span>
+        </div>
+    </header>
+
     <main>
+        <a class="back-link" href="{% url 'home' %}">← К конспектам</a>
+
         <h1>{{ source.title }}</h1>
 
-        <section>
-            <h2>Карточки</h2>
+        <p class="summary-line">
+            {{ source.generation_mode|upper }} ·
+            Проверено {{ verified_count }} из {{ total_count }} ·
+            Осталось {{ pending_count }}
+        </p>
 
+        <p class="helper-text">
+            Сверьте вопрос, ответ и цитату с исходным конспектом.
+            Отметку ставит студент; она не является автоматической проверкой ИИ.
+        </p>
+
+        <nav class="filters" aria-label="Фильтр карточек">
+            <a
+                class="filter-link{% if current_status == 'all' %} active{% endif %}"
+                href="{% url 'source_detail' pk=source.pk %}"
+                {% if current_status == "all" %}aria-current="page"{% endif %}
+            >
+                Все ({{ total_count }})
+            </a>
+            <a
+                class="filter-link{% if current_status == 'pending' %} active{% endif %}"
+                href="{% url 'source_detail' pk=source.pk %}?status=pending"
+                {% if current_status == "pending" %}aria-current="page"{% endif %}
+            >
+                Нужно проверить ({{ pending_count }})
+            </a>
+            <a
+                class="filter-link{% if current_status == 'verified' %} active{% endif %}"
+                href="{% url 'source_detail' pk=source.pk %}?status=verified"
+                {% if current_status == "verified" %}aria-current="page"{% endif %}
+            >
+                Проверенные ({{ verified_count }})
+            </a>
+        </nav>
+
+        <section class="card-list" aria-label="Карточки конспекта">
             {% for card in cards %}
-                <article>
-                    <h3>{{ card.question }}</h3>
+                <article class="card">
+                    <div class="card-meta">
+                        Карточка {{ card.position }} ·
+                        {% if card.is_verified %}
+                            <span class="status status-verified">Проверено</span>
+                        {% else %}
+                            <span class="status status-pending">Нужно проверить</span>
+                        {% endif %}
+                    </div>
+
+                    <h2>{{ card.question }}</h2>
+
+                    <div class="card-actions">
+                        {% if card.is_verified %}
+                            <form
+                                class="review-form"
+                                method="post"
+                                action="{% url 'card_review' pk=card.pk %}"
+                            >
+                                {% csrf_token %}
+                                <button
+                                    class="review-button"
+                                    type="submit"
+                                    name="action"
+                                    value="reset"
+                                >
+                                    Вернуть на проверку
+                                </button>
+                            </form>
+                        {% else %}
+                            <form
+                                class="review-form"
+                                method="post"
+                                action="{% url 'card_review' pk=card.pk %}"
+                            >
+                                {% csrf_token %}
+                                <button
+                                    class="review-button"
+                                    type="submit"
+                                    name="action"
+                                    value="verify"
+                                >
+                                    Я проверил карточку
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <a
+                            class="edit-link"
+                            href="{% url 'card_edit' source_pk=source.pk card_pk=card.pk %}"
+                        >
+                            Редактировать
+                        </a>
+
+                        <a
+                            class="delete-link"
+                            href="{% url 'card_delete' pk=card.pk %}"
+                        >
+                            Удалить
+                        </a>
+                    </div>
 
                     <details>
                         <summary>Показать ответ</summary>
-                        <p>{{ card.answer }}</p>
-                        <p><strong>Цитата из конспекта:</strong> {{ card.source_quote }}</p>
+                        <p class="answer">{{ card.answer }}</p>
+                        <blockquote class="quote">
+                            <strong>Цитата из конспекта:</strong>
+                            {{ card.source_quote }}
+                        </blockquote>
                     </details>
                 </article>
             {% empty %}
-                <p>Для этого конспекта карточек нет.</p>
+                <div class="empty-state">
+                    {% if total_count == 0 %}
+                        <p>В этом конспекте пока нет карточек. Сам конспект сохранён ниже.</p>
+                    {% else %}
+                        <p>В выбранном фильтре карточек нет.</p>
+                        <a
+                            class="show-all"
+                            href="{% url 'source_detail' pk=source.pk %}"
+                        >
+                            Показать все
+                        </a>
+                    {% endif %}
+                </div>
             {% endfor %}
         </section>
 
-        <p>
-            <a href="{% url 'home' %}">На главную</a>
-        </p>
+        <section class="source-panel">
+            <details>
+                <summary>Исходный конспект</summary>
+                <div class="source-text">{{ source.text|linebreaksbr }}</div>
+            </details>
+        </section>
+
+        <footer>
+            Цитата подтверждает наличие фрагмента в конспекте, но не истинность ответа.
+        </footer>
     </main>
 </body>
 </html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактирование карточки · Teach Me</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #30252d;
+            --muted: #786875;
+            --accent: #b83269;
+            --accent-dark: #922451;
+            --canvas: #fff6f9;
+            --line: #efdce5;
+            --white: #ffffff;
+            --error: #a32645;
+            --error-bg: #fff0f3;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                "Segoe UI", sans-serif;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #702442;
+            color: var(--white);
+        }
+
+        .header-inner,
+        main {
+            width: min(100% - 32px, 820px);
+            margin: 0 auto;
+        }
+
+        .header-inner {
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        main {
+            margin-top: 30px;
+            margin-bottom: 48px;
+        }
+
+        a {
+            color: var(--accent-dark);
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.7rem, 4vw, 2.2rem);
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        .subtitle {
+            margin: 0 0 20px;
+            color: var(--muted);
+        }
+
+        .form-panel,
+        .source-panel {
+            padding: clamp(18px, 4vw, 28px);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--white);
+            box-shadow: 0 7px 22px rgb(94 38 64 / 5%);
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 750;
+        }
+
+        input,
+        textarea {
+            display: block;
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #d9c6cf;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            outline: 3px solid #f9d8e5;
+        }
+
+        .field-errors,
+        .non-field-errors {
+            margin: 7px 0 0;
+            padding-left: 20px;
+            color: var(--error);
+        }
+
+        .non-field-errors {
+            margin: 0 0 18px;
+            padding: 12px 16px 12px 34px;
+            border: 1px solid #f3bdca;
+            border-radius: 10px;
+            background: var(--error-bg);
+        }
+
+        .help {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 750;
+        }
+
+        button:hover {
+            background: var(--accent-dark);
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid #e99abb;
+            outline-offset: 3px;
+        }
+
+        .cancel-link {
+            padding: 9px 4px;
+        }
+
+        .source-panel {
+            margin-top: 18px;
+        }
+
+        summary {
+            color: var(--accent-dark);
+            cursor: pointer;
+            font-weight: 750;
+        }
+
+        .source-text {
+            margin-top: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 520px) {
+            .header-inner,
+            main {
+                width: min(100% - 24px, 820px);
+            }
+
+            main {
+                margin-top: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">Teach Me</div>
+    </header>
+
+    <main>
+        <a
+            class="back-link"
+            href="{% url 'source_detail' pk=source.pk %}"
+        >
+            ← Назад к карточкам
+        </a>
+
+        <h1>Редактировать карточку</h1>
+        <p class="subtitle">{{ source.title }}</p>
+
+        <section class="form-panel">
+            <form method="post">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <ul class="non-field-errors">
+                        {{ form.non_field_errors }}
+                    </ul>
+                {% endif %}
+
+                <div class="field">
+                    {{ form.question.label_tag }}
+                    {{ form.question }}
+                    {% if form.question.errors %}
+                        <ul class="field-errors">
+                            {{ form.question.errors }}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="field">
+                    {{ form.answer.label_tag }}
+                    {{ form.answer }}
+                    {% if form.answer.errors %}
+                        <ul class="field-errors">
+                            {{ form.answer.errors }}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="field">
+                    {{ form.source_quote.label_tag }}
+                    {{ form.source_quote }}
+                    <p class="help">
+                        Цитата должна дословно встречаться в исходном конспекте.
+                    </p>
+                    {% if form.source_quote.errors %}
+                        <ul class="field-errors">
+                            {{ form.source_quote.errors }}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="actions">
+                    <button type="submit">Сохранить изменения</button>
+                    <a
+                        class="cancel-link"
+                        href="{% url 'source_detail' pk=source.pk %}"
+                    >
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <section class="source-panel">
+            <details>
+                <summary>Исходный конспект для сверки</summary>
+                <div class="source-text">{{ source.text|linebreaksbr }}</div>
+            </details>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление карточки · Teach Me</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #30252d;
+            --muted: #786875;
+            --accent: #b83269;
+            --accent-dark: #922451;
+            --danger: #a52f43;
+            --canvas: #fff6f9;
+            --line: #efdce5;
+            --white: #ffffff;
+            --danger-bg: #fff0f3;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                "Segoe UI", sans-serif;
+            line-height: 1.6;
+        }
+
+        main {
+            width: min(100%, 680px);
+            margin: 0 auto;
+        }
+
+        a {
+            color: var(--accent-dark);
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .panel {
+            margin-top: 18px;
+            padding: clamp(20px, 5vw, 32px);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--white);
+            box-shadow: 0 8px 24px rgb(94 38 64 / 6%);
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(1.6rem, 4vw, 2rem);
+            line-height: 1.25;
+        }
+
+        .question {
+            margin: 20px 0;
+            padding: 14px 16px;
+            border-left: 3px solid #d66b96;
+            border-radius: 0 10px 10px 0;
+            background: #fff6f9;
+            font-weight: 700;
+        }
+
+        .warning {
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--danger);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 750;
+        }
+
+        button:hover {
+            background: #842439;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #e99abb;
+            outline-offset: 3px;
+        }
+
+        .cancel {
+            padding: 9px 4px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{% url 'source_detail' pk=source.pk %}">← Назад к карточкам</a>
+
+        <section class="panel">
+            <h1>Удалить карточку?</h1>
+            <p>Вы собираетесь удалить эту карточку:</p>
+
+            <p class="question">{{ card.question }}</p>
+
+            <p class="warning">
+                Конспект и остальные карточки останутся сохранёнными.
+                Удалённую карточку нельзя будет восстановить.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="actions">
+                    <button type="submit">Да, удалить</button>
+                    <a
+                        class="cancel"
+                        href="{% url 'source_detail' pk=source.pk %}"
+                    >
+                        Отмена
+                    </a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
